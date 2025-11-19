@@ -1,0 +1,225 @@
+/* =========================
+   --- 共通レイアウト ---
+   ========================= */
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: #f5f5f5;
+  text-align: center;
+  padding-top: 120px; /* ヘッダー+フィルターの高さ分 */
+}
+
+h1 {
+  margin-top: 100px;
+}
+
+#games {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.game {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  margin: 15px;
+  padding: 10px;
+  width: 300px;
+}
+
+img {
+  width: 100%;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* =========================
+   --- ボタン共通 ---
+   ========================= */
+button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  background: #0078d7;
+  color: white;
+}
+
+/* お気に入りページ専用ボタン */
+.fav-page button {
+  margin-top: 10px;
+  padding: 8px 16px;
+  font-size: 14px;
+  background: #ffb703;
+  color: black;
+}
+
+/* 戻るボタン */
+a.back {
+  display: inline-block;
+  margin-top: 20px;
+  text-decoration: none;
+  padding: 8px 16px;
+  background: #0078d7;
+  color: white;
+  border-radius: 8px;
+}
+
+/* =========================
+   --- モーダル ---
+   ========================= */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  overflow-y: auto;
+}
+
+.modal-content {
+  background: #fff;
+  margin: 5% auto;
+  padding: 20px;
+  border-radius: 12px;
+  width: 80%;
+  max-width: 700px;
+  text-align: left;
+}
+
+.close {
+  float: right;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* --- ヘッダー全体 --- */
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: white; /* 透明にしたい場合は transparent に */
+  padding: 10px 15px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  z-index: 100;
+}
+
+/* --- ヘッダー上段: タイトル + ユーザー操作 --- */
+#headerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap; /* 横幅が狭い場合は折り返す */
+}
+
+#headerTop h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#userControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#userControls span {
+  font-size: 14px;
+}
+
+/* --- フィルター＆検索バー --- */
+#filtersContainer {
+  display: flex;
+  position: fixed;
+  flex-direction: column;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  background-color: #e0e0e0;
+  width: 100%;
+  transition: transform 0.3s ease;
+  align-items: center;
+}
+
+#filtersContainer.hidden {
+  transform: translateY(-100%);
+}
+
+/* 1段目だけ横並びにする */
+#filterTop {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+}
+
+
+#searchInput {
+  flex: 0;
+  margin-left: 30px;
+  padding: 5px 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+#filterButtons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 30px;
+}
+
+#filterButtons button {
+  padding: 5px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 6px;
+  border: none;
+  background-color: #f0f0f0;
+  color: #333;
+  transition: background 0.2s, transform 0.1s, color 0.2s;
+}
+
+#filterButtons button:hover {
+  background-color: #e0e0e0;
+  transform: scale(1.05);
+}
+
+#filterButtons button.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+  transform: scale(1.05);
+}
+
+/* 検索結果件数 */
+#resultCount {
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+  align-items: center;
+}
+
+/* 下のコンテンツがヘッダーに隠れないよう余白 */
+body {
+  padding-top: 55px; 
+}
+
+/* =========================
+   --- 固定ボタン（お気に入りなど） ---
+   ========================= */
+#favoritesBtn {
+  padding: 10px 15px;
+  background-color: gold;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
