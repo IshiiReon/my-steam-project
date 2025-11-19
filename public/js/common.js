@@ -1,14 +1,24 @@
 // common.js
 
 // モーダル共通処理
-const modal = document.getElementById("gameModal");
-const modalBody = document.getElementById("modalBody");
-const closeBtn = document.querySelector(".close");
+window.modal = document.getElementById("modal");
+window.modalBody = document.getElementById("modalBody");
+const closeBtn = window.modal.querySelector("button"); // モーダル内の閉じるボタン
 
-if (closeBtn) {
-  closeBtn.onclick = () => (modal.style.display = "none");
-  window.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+function closeModal() {
+  window.modalBody.scrollTop = 0; // スクロール位置をリセット
+  window.modal.style.display = "none";
 }
+
+// 閉じるボタン
+if (closeBtn) {
+  closeBtn.onclick = closeModal;
+}
+
+// 背景クリックで閉じる
+window.onclick = (e) => {
+  if (e.target === window.modal) closeModal();
+};
 
 // fetch 共通エラーハンドリング
 async function fetchJSON(url, options = {}) {

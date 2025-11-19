@@ -71,27 +71,67 @@ a.back {
 /* =========================
    --- モーダル ---
    ========================= */
-.modal {
+#modal {
   display: none;
   position: fixed;
-  z-index: 10;
-  left: 0;
-  top: 0;
+  top: 0; left: 0;
   width: 100%;
   height: 100%;
   background: rgba(0,0,0,0.6);
-  overflow-y: auto;
+  z-index: 1000;
+
+  display: flex;
+  flex-direction: column;       /* 縦方向中央に配置 */
+  justify-content: center;      /* 垂直方向中央 */
+  align-items: center;          /* 水平方向中央 */
+  padding: 20px;
+  box-sizing: border-box;
 }
 
-.modal-content {
-  background: #fff;
-  margin: 5% auto;
+#modalBody {
+  background: white;
   padding: 20px;
-  border-radius: 12px;
-  width: 80%;
-  max-width: 700px;
+  max-width: 600px;
+  width: 100%;
+  border-radius: 8px;
+  overflow-y: auto;
+  max-height: 80%;
+  
+  box-sizing: border-box;
   text-align: left;
+  margin: auto;                 /* flexで中央にする補助 */
+  position: relative;           /* 必要に応じて位置調整 */
 }
+
+
+/* モーダル内の画像をレスポンシブに */
+#modalBody img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 10px auto;  /* 上下10px、左右中央 */
+}
+
+#modalBody h2 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  text-align: center; /* 見出し中央寄せ */
+}
+
+#modalBody p, #modalBody div {
+  margin: 8px 0;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+
+/* 閉じるボタン */
+#modalBody + button {
+  margin-top: 10px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
 
 .close {
   float: right;

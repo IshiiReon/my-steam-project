@@ -6,7 +6,6 @@ let currentFilter = "all";
 const loadMoreBtn = document.getElementById("loadMoreBtn");
 const resultCount = document.getElementById("resultCount");
 
-
 // ログイン中のユーザーID取得
 const userId = localStorage.getItem("userId");
 if (!userId) {
@@ -17,7 +16,7 @@ if (!userId) {
 // 現在のユーザーのお気に入り appid を保持
 let userFavorites = new Set();
 
-// フィルター切り替え
+// フィルター切替
 function setFilter(type, btn) {
   currentFilter = type;
   document.querySelectorAll("#filterButtons button").forEach(b => b.classList.remove("active"));
@@ -80,7 +79,8 @@ function displayGames(list) {
     img.addEventListener("click", async () => {
       const gameData = await fetchJSON(`/api/game/${g.appid}`);
       if (!gameData) return;
-      modalBody.innerHTML = `
+
+      window.modalBody.innerHTML = `
         <h2>${gameData.name}</h2>
         <img src="${gameData.header_image}" alt="${gameData.name}">
         <p><strong>ジャンル：</strong> ${gameData.genres?.join(", ") || "不明"}</p>
@@ -88,7 +88,7 @@ function displayGames(list) {
         <hr>
         <div>${gameData.about_the_game || ""}</div>
       `;
-      modal.style.display = "block";
+      window.modal.style.display = "block";
     });
   });
 }
