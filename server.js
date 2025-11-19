@@ -107,7 +107,7 @@ async function saveGame(appid) {
 
 /* --------------------------------
 📌 新作更新API（バッチ対応）
--------------------------------- */
+-------------------------------- 
 app.get("/api/update-new-releases", async (req, res) => {
   try {
     const results = [];
@@ -162,7 +162,7 @@ app.get("/api/update-new-releases", async (req, res) => {
     console.error(err);
     res.status(500).json({ error: "テスト更新失敗" });
   }
-});
+});*/
 
   
 
