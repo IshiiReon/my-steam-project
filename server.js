@@ -221,6 +221,24 @@ app.get("/api/games", async (req, res) => {
   }
 });
 
+/* --------------------------------
+🎮 個別ゲーム情報 API
+-------------------------------- */
+app.get("/api/game/:appid", async (req, res) => {
+  const { appid } = req.params;
+  try {
+    const [rows] = await pool.query("SELECT * FROM games WHERE appid = ?", [appid]);
+    if (rows.length === 0) return res.status(404).json({ error: "ゲームが見つかりません" });
+
+    const game = rows[0];
+    game.genres = normalizeList(game.genres);
+    game.categories = normalizeList(game.categories);
+    res.json(game);
+  } catch (err) {
+    console.error("ゲーム詳細取得エラー:", err);
+    res.status(500).json({ error: "取得に失敗しました" });
+  }
+});
 
 /* ----------------------------------------
 💛 お気に入り API（重複時 timestamp 更新）
@@ -239,6 +257,34 @@ app.post("/favorites", async (req,res) => {
   } catch (err) {
     console.error("お気に入り登録エラー:", err);
     res.status(500).json({ error: "登録に失敗しました" });
+  }
+});
+
+// お気に入り一覧取得
+app.get("/favorites", async (req, res) => {
+  const userId = req.query.userId;
+  if (!userId) return res.status(400).json({ error: "userId が必要です" });
+
+  try {
+    const [rows] = await pool.query(`
+      SELECT g.* 
+      FROM games g
+      JOIN favorites f ON g.appid = f.appid
+      WHERE f.user_id = ?
+      ORDER BY f.added_at DESC;
+    `, [userId]);
+
+    const parsed = rows.map(g => ({
+      ...g,
+      release_date: formatDateToJP(g.release_date),
+      genres: normalizeList(g.genres),
+      categories: normalizeList(g.categories)
+    }));
+
+    res.json(parsed);
+  } catch (err) {
+    console.error("お気に入り取得エラー:", err);
+    res.status(500).json({ error: "取得に失敗しました" });
   }
 });
 
