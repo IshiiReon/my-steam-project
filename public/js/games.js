@@ -6,6 +6,7 @@ let currentFilter = "all";
 const loadMoreBtn = document.getElementById("loadMoreBtn");
 const resultCount = document.getElementById("resultCount");
 
+
 // ログイン中のユーザーID取得
 const userId = localStorage.getItem("userId");
 if (!userId) {
@@ -99,6 +100,52 @@ if (loadMoreBtn) {
     displayGames(filteredGames.slice(0, displayCount));
     if (displayCount >= filteredGames.length) loadMoreBtn.style.display = "none";
   });
+}
+
+
+// メインジャンルボタン選択
+const genreButtons = document.querySelectorAll(".genre-btn");
+genreButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    btn.classList.toggle("active");
+    updateFilter();
+  });
+});
+
+// その他ジャンル表示切替
+document.getElementById("more-genres-btn").addEventListener("click", () => {
+  const moreGenres = document.getElementById("more-genres");
+  moreGenres.style.display = moreGenres.style.display === "none" ? "block" : "none";
+});
+
+// ドロップダウン内検索
+const genreSearch = document.getElementById("genre-search");
+genreSearch.addEventListener("input", () => {
+  const query = genreSearch.value.toLowerCase();
+  document.querySelectorAll("#genre-list label").forEach(label => {
+    const text = label.textContent.toLowerCase();
+    label.style.display = text.includes(query) ? "block" : "none";
+  });
+});
+
+// ドロップダウン内チェックボックス選択
+document.querySelectorAll(".genre-checkbox").forEach(cb => {
+  cb.addEventListener("change", updateFilter);
+});
+
+// フィルター適用（例: コンソールに選択ジャンルを表示）
+function updateFilter() {
+  const activeMain = Array.from(genreButtons)
+    .filter(btn => btn.classList.contains("active"))
+    .map(btn => btn.dataset.genre);
+
+  const checkedMore = Array.from(document.querySelectorAll(".genre-checkbox:checked"))
+    .map(cb => cb.value);
+
+  const selectedGenres = [...activeMain, ...checkedMore];
+  console.log("選択ジャンル:", selectedGenres);
+
+  // ここでゲームリストをフィルタリングする処理に接続可能
 }
 
 // お気に入り追加・削除

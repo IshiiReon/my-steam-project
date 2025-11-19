@@ -213,6 +213,39 @@ body {
   padding-top: 55px; 
 }
 
+
+#main-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.genre-btn {
+  padding: 6px 12px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  background: #f0f0f0;
+  cursor: pointer;
+}
+
+.genre-btn.active {
+  background: #4caf50;
+  color: white;
+}
+
+#more-genres {
+  margin-top: 8px;
+  border: 1px solid #ccc;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+#genre-list {
+  max-height: 150px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+
 /* =========================
    --- 固定ボタン（お気に入りなど） ---
    ========================= */
