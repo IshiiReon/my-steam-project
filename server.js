@@ -6,6 +6,7 @@ import fetch from "node-fetch";
 import pool from "./db.js";
 import cors from "cors";
 import bcrypt from "bcrypt";
+import { parseStringPromise } from "xml2js";
 
 const app = express();
 const PORT = 3000;
@@ -98,78 +99,119 @@ async function fetchGameInfo(input) {
   }
 }
 
-// 並列取得（concurrency 制御）
-async function fetchGamesInBatches(appIDs, concurrency = 10) {
-  const results = [];
-  for (let i = 0; i < appIDs.length; i += concurrency) {
-    const batch = appIDs.slice(i, i + concurrency);
-    const batchResults = await Promise.all(batch.map(id => fetchGameInfo(id)));
-    results.push(...batchResults.filter(g => g && g.release_date));
-  }
-  return results;
-}
-
 /* ----------------------------------------
-📌 Steam 新作100件更新
+📌 Steam 新作100件更新（RSS版）
 ---------------------------------------- */
 app.get("/api/update-new-releases", async (req, res) => {
   try {
-    const NEW_RELEASES_URL = "https://store.steampowered.com/api/getappsincategory/?category=NewReleases";
-    const raw = await fetchGameInfo(NEW_RELEASES_URL);
-    const appList = raw?.apps ?? [];
-    if (!appList.length) return res.status(500).json({ error: "AppID取得失敗" });
+    const RSS_URL = "https://store.steampowered.com/feeds/newreleases.xml";
 
-    const allAppIDs = appList.map(a => a.appid);
-    const detailed = await fetchGamesInBatches(allAppIDs, 10);
+    // RSS XML を取得
+    const rssRes = await fetch(RSS_URL);
+    const xmlText = await rssRes.text();
+    console.log("🔍 XML raw text length:", xmlText.length);
+    console.log("🔍 XML raw preview:", xmlText.substring(0, 200));
 
-    // release_date で新しい順、最大100件
-    detailed.sort((a,b) => new Date(b.release_date) - new Date(a.release_date));
+    // XML → JS オブジェクト
+    const rss = await parseStringPromise(xmlText);
+    const items = rss.rss.channel[0].item || [];
+    console.log("🔍 item count:", items.length);
+
+    // description から AppID を抽出
+    const appIDs = items.map(item => {
+      const desc = item.description[0]; // HTML文字列
+      const match = desc.match(/store\.steampowered\.com\/app\/(\d+)/);
+      return match ? Number(match[1]) : null;
+    }).filter(Boolean);
+
+    console.log("📌 RSS appIDs count:", appIDs.length);
+
+    if (!appIDs.length) {
+      return res.status(500).json({ error: "AppID が抽出できませんでした" });
+    }
+
+    // まとめて詳細を取得（fetchGamesInBatches は既存関数）
+    const detailed = await fetchGamesInBatches(appIDs, 10);
+
+    // release_date の新しい順に並べる
+    detailed.sort((a, b) => new Date(b.release_date) - new Date(a.release_date));
+
+    // 新作100件
     const topGames = detailed.slice(0, 100);
 
+    // DB にバッチ挿入
     const batchSize = 50;
     const results = [];
 
     for (let i = 0; i < topGames.length; i += batchSize) {
       const batch = topGames.slice(i, i + batchSize);
-      const insertValues = batch.map(g => [
+
+      const values = batch.map(g => [
         g.appid, g.name, g.release_date, g.is_free, g.price_formatted,
         g.header_image, g.short_description, g.about_the_game,
         JSON.stringify(g.genres).slice(0, 65535),
         JSON.stringify(g.categories).slice(0, 65535)
       ]);
 
-      if (insertValues.length) {
-        const placeholders = insertValues.map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").join(",");
-        const flatValues = insertValues.flat();
-        const sql = `
-          INSERT INTO games
-          (appid, name, release_date, is_free, price_formatted, header_image,
-           short_description, about_the_game, genres, categories)
-          VALUES ${placeholders}
-          ON DUPLICATE KEY UPDATE
-            name = VALUES(name),
-            release_date = VALUES(release_date),
-            is_free = VALUES(is_free),
-            price_formatted = VALUES(price_formatted),
-            header_image = VALUES(header_image),
-            short_description = VALUES(short_description),
-            about_the_game = VALUES(about_the_game),
-            genres = VALUES(genres),
-            categories = VALUES(categories)
-        `;
-        await pool.query(sql, flatValues);
-      }
+      const placeholders = values.map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").join(",");
 
-      results.push(...batch.map(g => ({ appid: g.appid, name: g.name, release_date: g.release_date })));
+      const sql = `
+        INSERT INTO games
+        (appid, name, release_date, is_free, price_formatted, header_image,
+         short_description, about_the_game, genres, categories)
+        VALUES ${placeholders}
+        ON DUPLICATE KEY UPDATE
+          name = VALUES(name),
+          release_date = VALUES(release_date),
+          is_free = VALUES(is_free),
+          price_formatted = VALUES(price_formatted),
+          header_image = VALUES(header_image),
+          short_description = VALUES(short_description),
+          about_the_game = VALUES(about_the_game),
+          genres = VALUES(genres),
+          categories = VALUES(categories)
+      `;
+
+      await pool.query(sql, values.flat());
+      results.push(...batch);
     }
 
-    res.json({ message: "新作100件の更新完了", results });
+    res.json({ message: "新作100件を更新しました（RSS版）", results });
 
   } catch (err) {
     console.error("新作更新エラー:", err);
-    res.status(500).json({ error: "新作更新に失敗" });
+    res.status(500).json({ error: "新作更新に失敗しました" });
   }
 });
+
+// 並列取得（concurrency 制御）
+async function fetchGamesInBatches(appIDs, concurrency = 10) {
+  const results = [];
+  for (let i = 0; i < appIDs.length; i += concurrency) {
+    const batch = appIDs.slice(i, i + concurrency);
+
+    console.log("🔹 Fetch batch:", batch);
+
+    const batchResults = await Promise.all(batch.map(id => fetchGameInfo(id)));
+
+    console.log("🔸 Batch result:", batchResults);
+
+    // 正常データだけ残す
+    results.push(...batchResults.filter(g => g && g.release_date));
+  }
+
+  const now = new Date();
+  const recentGames = results.filter(g => {
+  if (!g.release_date) return false;
+  const releaseDate = new Date(g.release_date);
+  const daysDiff = (now - releaseDate) / (1000 * 60 * 60 * 24);
+  return daysDiff <= 90; // 過去90日以内
+});
+
+recentGames.sort((a, b) => new Date(b.release_date) - new Date(a.release_date));
+
+return recentGames.slice(0, 100);
+}
 
 /* ----------------------------------------
 🎮 ゲーム一覧 API
