@@ -52,97 +52,137 @@ function formatDateToJP(d) {
 }
 
 /* ----------------------------------------
-🎮 Steam API 情報取得（安全化）
+🎮 AppID → 詳細情報取得（バッチ取得）
 ---------------------------------------- */
-async function fetchGameInfo(input) {
-  try {
-    if (typeof input === "string" && input.startsWith("http")) {
-      const res = await fetch(input);
-      if (!res.ok) {
-        console.error(`HTTPエラー: ${res.status} ${res.statusText} - ${input}`);
+async function fetchGamesInBatches(appIDs, batchSize = 10) {
+  const results = [];
+
+  for (let i = 0; i < appIDs.length; i += batchSize) {
+    const batch = appIDs.slice(i, i + batchSize);
+
+    const promises = batch.map(async (appid) => {
+      try {
+        const url = `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=JP&l=ja`;
+        const res = await fetch(url);
+
+        if (!res.ok) {
+          console.log(`⚠️ Fetch失敗 appid=${appid} status=${res.status}`);
+          return null;
+        }
+
+        const json = await res.json();
+        const data = json[appid]?.data;
+        if (!data) return null;
+
+        return {
+          appid,
+          name: data.name || "不明",
+          release_date: data.release_date?.date ? parseJapaneseDate(data.release_date.date) : null,
+          is_free: data.is_free ?? false,
+          price_formatted: data.price_overview?.final_formatted ?? null,
+          header_image: data.header_image ?? null,
+          short_description: data.short_description ?? "",
+          about_the_game: data.about_the_game ?? "",
+          genres: data.genres?.map(g => g.description) ?? [],
+          categories: data.categories?.map(c => c.description) ?? []
+        };
+
+      } catch (err) {
+        console.error(`❌ API エラー appid=${appid}`, err);
         return null;
       }
-      const contentType = res.headers.get("content-type");
-      if (!contentType || !contentType.includes("application/json")) {
-        console.warn(`非JSONレスポンス: ${input}`);
-        return null;
-      }
-      return await res.json();
-    }
+    });
 
-    const appid = Number(input);
-    if (!isNaN(appid)) {
-      const url = `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=jp&l=japanese`;
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const json = await res.json();
-      if (!json[appid]?.success) return null;
-      const data = json[appid].data;
-      return {
-        appid,
-        name: data.name,
-        release_date: parseJapaneseDate(data.release_date?.date),
-        is_free: data.is_free ?? false,
-        price_formatted: data.price_overview?.final_formatted ?? "不明",
-        header_image: data.header_image ?? "",
-        short_description: data.short_description ?? "",
-        about_the_game: data.about_the_game ?? "",
-        genres: data.genres?.map(g => g.description) ?? [],
-        categories: data.categories?.map(c => c.description) ?? []
-      };
-    }
+    const resolved = await Promise.all(promises);
+    results.push(...resolved.filter(Boolean));
 
-    return null;
-  } catch (err) {
-    console.error("fetchGameInfo エラー:", err);
-    return null;
+    await new Promise(r => setTimeout(r, 300));
   }
+
+  return results;
 }
 
 /* ----------------------------------------
-📌 Steam 新作100件更新（RSS版）
+🎮 Steam 新作をページ送りで取得（内部API）
 ---------------------------------------- */
-app.get("/api/update-new-releases", async (req, res) => {
-  try {
-    const RSS_URL = "https://store.steampowered.com/feeds/newreleases.xml";
+async function fetchNewReleasesByPages(limit = 150) {
+  let start = 0;
+  const count = 50;
+  let allAppIDs = [];
 
-    // RSS XML を取得
-    const rssRes = await fetch(RSS_URL);
-    const xmlText = await rssRes.text();
-    console.log("🔍 XML raw text length:", xmlText.length);
-    console.log("🔍 XML raw preview:", xmlText.substring(0, 200));
+  while (allAppIDs.length < limit) {
+    const url = `https://store.steampowered.com/search/results/?query&start=${start}&count=${count}&sort_by=Released_DESC&filter=popularnew&cc=JP&l=ja&infinite=1`;
 
-    // XML → JS オブジェクト
-    const rss = await parseStringPromise(xmlText);
-    const items = rss.rss.channel[0].item || [];
-    console.log("🔍 item count:", items.length);
+    console.log(`📡 Fetching: start=${start}`);
 
-    // description から AppID を抽出
-    const appIDs = items.map(item => {
-      const desc = item.description[0]; // HTML文字列
-      const match = desc.match(/store\.steampowered\.com\/app\/(\d+)/);
-      return match ? Number(match[1]) : null;
-    }).filter(Boolean);
-
-    console.log("📌 RSS appIDs count:", appIDs.length);
-
-    if (!appIDs.length) {
-      return res.status(500).json({ error: "AppID が抽出できませんでした" });
+    const res = await fetch(url);
+    if (!res.ok) {
+      console.error("HTTPエラー:", res.status);
+      break;
     }
 
-    // まとめて詳細を取得（fetchGamesInBatches は既存関数）
+    const json = await res.json();
+    const html = json.results_html;
+
+    if (!html || html.trim() === "") {
+      console.log("📌 これ以上データなし（終了）");
+      break;
+    }
+
+    // AppID 抽出
+    const ids = [...html.matchAll(/data-ds-appid="(\d+)"/g)]
+      .map(m => Number(m[1]))
+      .filter(Boolean);
+
+    if (ids.length === 0) {
+      console.log("📌 ID が 0 件（終了）");
+      break;
+    }
+
+    allAppIDs.push(...ids);
+
+    start += count;
+
+    // total_count を超えるなら終了
+    if (json.total_count && start >= json.total_count) break;
+  }
+
+  console.log(`🎉 取得件数: ${allAppIDs.length}件`);
+  return allAppIDs.slice(0, limit);
+}
+
+
+
+/* ----------------------------------------
+📌 Steam 新作取得 → DB保存（ページ送り版）
+---------------------------------------- */
+app.get("/api/update-new-releases-pages", async (req, res) => {
+  try {
+    console.log("🚀 新作（ページ送り）取得開始");
+
+    // 新作 AppID を最大150件取得
+    const appIDs = await fetchNewReleasesByPages(150);
+
+    if (!appIDs.length) {
+      return res.status(500).json({ error: "AppID が取得できませんでした" });
+    }
+
+    console.log("📦 AppID 取得完了。詳細取得開始:", appIDs.length);
+
+    // AppID → 詳細情報
     const detailed = await fetchGamesInBatches(appIDs, 10);
 
-    // release_date の新しい順に並べる
+    console.log("📝 詳細取得完了:", detailed.length);
+
+    // release_date の新しい順
     detailed.sort((a, b) => new Date(b.release_date) - new Date(a.release_date));
 
-    // 新作100件
+    // 最新100件に絞る
     const topGames = detailed.slice(0, 100);
 
-    // DB にバッチ挿入
-    const batchSize = 50;
-    const results = [];
+    console.log("💾 DB保存開始:", topGames.length);
 
+    const batchSize = 50;
     for (let i = 0; i < topGames.length; i += batchSize) {
       const batch = topGames.slice(i, i + batchSize);
 
@@ -173,10 +213,9 @@ app.get("/api/update-new-releases", async (req, res) => {
       `;
 
       await pool.query(sql, values.flat());
-      results.push(...batch);
     }
 
-    res.json({ message: "新作100件を更新しました（RSS版）", results });
+    res.json({ message: "新作100件を更新しました（ページ版）", results: topGames });
 
   } catch (err) {
     console.error("新作更新エラー:", err);
@@ -184,34 +223,6 @@ app.get("/api/update-new-releases", async (req, res) => {
   }
 });
 
-// 並列取得（concurrency 制御）
-async function fetchGamesInBatches(appIDs, concurrency = 10) {
-  const results = [];
-  for (let i = 0; i < appIDs.length; i += concurrency) {
-    const batch = appIDs.slice(i, i + concurrency);
-
-    console.log("🔹 Fetch batch:", batch);
-
-    const batchResults = await Promise.all(batch.map(id => fetchGameInfo(id)));
-
-    console.log("🔸 Batch result:", batchResults);
-
-    // 正常データだけ残す
-    results.push(...batchResults.filter(g => g && g.release_date));
-  }
-
-  const now = new Date();
-  const recentGames = results.filter(g => {
-  if (!g.release_date) return false;
-  const releaseDate = new Date(g.release_date);
-  const daysDiff = (now - releaseDate) / (1000 * 60 * 60 * 24);
-  return daysDiff <= 90; // 過去90日以内
-});
-
-recentGames.sort((a, b) => new Date(b.release_date) - new Date(a.release_date));
-
-return recentGames.slice(0, 100);
-}
 
 /* ----------------------------------------
 🎮 ゲーム一覧 API
