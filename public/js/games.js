@@ -242,11 +242,15 @@ window.addEventListener("scroll", () => {
 /* --------------------------------
 📦 ページ読み込み時処理
 -------------------------------- */
+// ページ読み込み時
 window.addEventListener("pageshow", async () => {
-  allGames = await fetchJSON("/api/games") || [];
+  allGames = await fetchJSON("/api/games?limit=200") || [];
   const favorites = await fetchJSON(`/favorites?userId=${userId}`) || [];
   userFavorites = new Set(favorites.map(f => f.appid));
   applyFilters();
+});
+
+
 
   // DOM描画後にスクロール位置復元
   requestAnimationFrame(() => {
@@ -257,4 +261,4 @@ window.addEventListener("pageshow", async () => {
       sessionStorage.removeItem("lastAppId");
     }
   });
-});
+
