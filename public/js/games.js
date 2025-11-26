@@ -59,7 +59,14 @@ function applyFilters() {
   if (resultCount) resultCount.textContent = `該当件数: ${filteredGames.length} 件`;
 }
 
-function updateFilter() {
+function updateFilter(clickedButton) {
+  const genreButtons = document.querySelectorAll(".genre-btn");
+
+  // クリックされたボタンが渡されていれば、active を切り替える
+  if (clickedButton) {
+    clickedButton.classList.toggle("active");
+  }
+
   const activeMain = Array.from(genreButtons)
     .filter(btn => btn.classList.contains("active"))
     .map(btn => btn.dataset.genre);
@@ -138,30 +145,6 @@ if (loadMoreBtn) {
     if (displayCount >= filteredGames.length) loadMoreBtn.style.display = "none";
   });
 }
-
-// ジャンルボタン
-genreButtons.forEach(btn => btn.addEventListener("click", () => {
-  btn.classList.toggle("active");
-  updateFilter();
-}));
-
-// その他ジャンル表示切替
-document.getElementById("more-genres-btn")?.addEventListener("click", () => {
-  const moreGenres = document.getElementById("more-genres");
-  moreGenres.style.display = moreGenres.style.display === "none" ? "block" : "none";
-});
-
-// ドロップダウン内検索
-genreSearch?.addEventListener("input", () => {
-  const query = genreSearch.value.toLowerCase();
-  document.querySelectorAll("#genre-list label").forEach(label => {
-    const text = label.textContent.toLowerCase();
-    label.style.display = text.includes(query) ? "block" : "none";
-  });
-});
-
-// チェックボックス変更
-moreGenresCheckboxes.forEach(cb => cb.addEventListener("change", updateFilter));
 
 // お気に入り追加・削除
 document.addEventListener("click", async (e) => {
