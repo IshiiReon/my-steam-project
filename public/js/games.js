@@ -67,26 +67,32 @@ function updateFilter(clickedButton) {
     clickedButton.classList.toggle("active");
   }
 
+  // 選択されたジャンルを取得（マップして英語表記に変換）
   const activeMain = Array.from(genreButtons)
     .filter(btn => btn.classList.contains("active"))
-    .map(btn => btn.dataset.genre);
+    .map(btn => genreMap[btn.dataset.genre]) // マッピング
+    .filter(Boolean); // 万が一 undefined を除去
 
-  const checkedMore = Array.from(moreGenresCheckboxes)
-    .filter(cb => cb.checked)
-    .map(cb => cb.value);
+  console.log("選択ジャンル（API表記）:", selectedGenres);
 
-  const selectedGenres = [...activeMain, ...checkedMore];
-  console.log("選択ジャンル:", selectedGenres);
+  // allGames から絞り込む
+  const filtered = allGames.filter(g => {
+    if (!g.genres || g.genres.length === 0) return false;
 
-  const games = document.querySelectorAll(".game-item");
-  games.forEach(game => {
-    const gameGenres = game.dataset.genres.split(",").map(g => g.trim().toLowerCase());
-    const show = selectedGenres.length === 0 || selectedGenres.some(sel =>
+    // API のジャンルも小文字化して比較
+    const gameGenres = g.genres.map(gg => gg.toLowerCase());
+    return selectedGenres.length === 0 || selectedGenres.some(sel =>
       gameGenres.includes(sel.toLowerCase())
     );
-    game.style.display = show ? "block" : "none";
   });
+
+  displayCount = 50;
+  displayGames(filtered.slice(0, displayCount));
+
+  if (loadMoreBtn) loadMoreBtn.style.display = filtered.length > displayCount ? "block" : "none";
+  if (resultCount) resultCount.textContent = `該当件数: ${filtered.length} 件`;
 }
+
 
 /* --------------------------------
 🖼 ゲーム表示
@@ -211,6 +217,12 @@ window.addEventListener("pageshow", async () => {
   allGames = await fetchJSON("/api/games?limit=200") || [];
   const favorites = await fetchJSON(`/favorites?userId=${userId}`) || [];
   userFavorites = new Set(favorites.map(f => f.appid));
+
+  // ★ デバッグ用：各ゲームの genres を確認
+  /*allGames.forEach(g => {
+    console.log(`appid ${g.appid}:`, g.genres);
+  });*/
+
   applyFilters();
 });
 
