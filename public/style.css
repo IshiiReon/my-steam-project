@@ -80,10 +80,6 @@ a.back {
   background: rgba(0,0,0,0.6);
   z-index: 1000;
 
-  display: flex;
-  flex-direction: column;       /* 縦方向中央に配置 */
-  justify-content: center;      /* 垂直方向中央 */
-  align-items: center;          /* 水平方向中央 */
   padding: 20px;
   box-sizing: border-box;
 }
