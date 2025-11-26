@@ -27,25 +27,6 @@ const favoritesBtn = document.getElementById("favoritesBtn");
 const genreSearch = document.getElementById("genre-search");
 
 /* --------------------------------
-🔧 ユーティリティ関数
--------------------------------- */
-// 日付文字列を Date に変換
-function parseDate(dateStr) {
-  return dateStr ? new Date(dateStr) : null;
-}
-
-// API Fetch
-async function fetchJSON(url, options) {
-  try {
-    const res = await fetch(url, options);
-    return await res.json();
-  } catch (e) {
-    console.error("Fetch Error:", e);
-    return null;
-  }
-}
-
-/* --------------------------------
 🎯 フィルター処理
 -------------------------------- */
 function setFilter(type, btn) {

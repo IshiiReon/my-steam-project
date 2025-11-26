@@ -1,11 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // HTML 側のどちらの id があっても対応する（互換性）
-  window.modal = document.getElementById("gameModal") || document.getElementById("modal");
-  window.modalBody = document.getElementById("modalBody");
-
-  // safety: modal が見つからなければ console に表示して処理を続ける
-  if (!window.modal) console.warn("モーダル要素が見つかりません: #gameModal or #modal");
-  if (!window.modalBody) console.warn("modalBody が見つかりません: #modalBody");
 
   const userId = localStorage.getItem("userId");
   if (!userId) {
@@ -73,24 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
     await fetchJSON(`/favorites/${appId}?userId=${userId}`, { method: "DELETE" });
     loadFavorites();
   });
-
-  // モーダル閉じる（×ボタン と 背景クリック）
-  const closeBtn = window.modal ? window.modal.querySelector(".close") : null;
-  if (closeBtn) {
-    closeBtn.addEventListener("click", () => {
-      if (window.modal) window.modal.style.display = "none";
-      if (window.modalBody) window.modalBody.innerHTML = "";
-    });
-  }
-  // 背景クリックで閉じる（modal-content の外側をクリック）
-  if (window.modal) {
-    window.modal.addEventListener("click", (e) => {
-      if (e.target === window.modal) {
-        window.modal.style.display = "none";
-        if (window.modalBody) window.modalBody.innerHTML = "";
-      }
-    });
-  }
 
   // 初回ロード
   loadFavorites();
