@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     games.forEach(g => {
       const div = document.createElement("div");
-      div.className = "game";
+      div.className = "game-item";
       div.dataset.appid = g.appid;
       div.innerHTML = `
         <img src="${g.header_image || 'https://via.placeholder.com/300x150?text=No+Image'}" alt="${g.name}">
