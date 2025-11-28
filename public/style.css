@@ -290,6 +290,21 @@ body {
   color: white;
 }
 
+
+.price-btn {
+  padding: 6px 12px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  color: #333;
+  background: #f0f0f0;
+  cursor: pointer;
+}
+
+.price-btn.active {
+  background: #4caf50;
+  color: white;
+}
+
 /* =========================
    --- 固定ボタン（お気に入りなど） ---
    ========================= */

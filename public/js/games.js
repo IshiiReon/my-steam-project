@@ -22,7 +22,6 @@ const resultCount = document.getElementById("resultCount");
 const searchInput = document.getElementById("searchInput");
 const filters = document.getElementById("filtersContainer");
 const genreButtons = document.querySelectorAll(".genre-btn");
-const moreGenresCheckboxes = document.querySelectorAll(".genre-checkbox");
 const favoritesBtn = document.getElementById("favoritesBtn");
 const genreSearch = document.getElementById("genre-search");
 
@@ -71,24 +70,36 @@ filteredGames = allGames.filter(g => {
 function updateFilter(clickedButton) {
   const genreButtons = document.querySelectorAll(".genre-btn");
   const excludeButtons = document.querySelectorAll(".exclude-btn");
+  const priceButtons = document.querySelectorAll(".price-btn");
 
   // active 切り替え
   if (clickedButton) {
     clickedButton.classList.toggle("active");
   }
 
-  // 絞り込み用ジャンル（include）
+  // include ジャンル
   const selectedInclude = Array.from(genreButtons)
     .filter(btn => btn.classList.contains("active"))
     .map(btn => btn.dataset.genre);
 
-  // 除外用ジャンル（exclude）
+  // exclude ジャンル
   const selectedExclude = Array.from(excludeButtons)
     .filter(btn => btn.classList.contains("active"))
     .map(btn => btn.dataset.genre);
 
+  // 価格フィルター（複数 active の場合は最小値採用）
+  const selectedPrices = Array.from(priceButtons)
+    .filter(btn => btn.classList.contains("active"))
+    .map(btn => Number(btn.dataset.max));
+
+  // 価格上限（例：1000,3000 の両方ONだと → 1000 にする）
+  const currentPriceFilter = selectedPrices.length > 0
+    ? Math.min(...selectedPrices)
+    : 0;
+
   console.log("含むジャンル:", selectedInclude);
   console.log("除外ジャンル:", selectedExclude);
+  console.log("価格上限:", currentPriceFilter);
 
   // ---------- フィルター処理 ----------
   const filtered = allGames.filter(g => {
@@ -96,18 +107,22 @@ function updateFilter(clickedButton) {
 
     const gameGenres = g.genres.map(gg => gg.toLowerCase());
 
-    // ① include 条件：ひとつでも含んでいれば OK
+    // include 条件
     const includeOk =
       selectedInclude.length === 0 ||
       selectedInclude.some(sel => gameGenres.includes(sel.toLowerCase()));
-
     if (!includeOk) return false;
 
-    // ② exclude 条件：ひとつでも含んでいたら NG
+    // exclude 条件
     const excludeHit =
       selectedExclude.some(sel => gameGenres.includes(sel.toLowerCase()));
-
     if (excludeHit) return false;
+
+    // 価格条件
+    if (currentPriceFilter > 0) {
+      const price = g.is_free ? 0 : (g.price_formatted || 0);
+      if (price > currentPriceFilter) return false;
+    }
 
     return true;
   });

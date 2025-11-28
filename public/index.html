@@ -41,14 +41,22 @@
       </div>
 
       <!-- 除外ジャンル -->
-       <div id="exclude-genres">
+      <div id="exclude-genres">
         <button class="exclude-btn" data-genre="アクション" onclick="updateFilter(this)">アクション除外</button>
         <button class="exclude-btn" data-genre="RPG" onclick="updateFilter(this)">RPG除外</button>
         <button class="exclude-btn" data-genre="アドベンチャー" onclick="updateFilter(this)">アドベンチャー除外</button>
         <button class="exclude-btn" data-genre="シミュレーション" onclick="updateFilter(this)">シミュレーション除外</button>
         <button class="exclude-btn" data-genre="ストラテジー" onclick="updateFilter(this)">ストラテジー除外</button>
         <button class="exclude-btn" data-genre="インディー" onclick="updateFilter(this)">インディー除外</button>
-       </div>
+      </div>
+
+      <div id="price-filters">
+        <button class="price-btn" data-max="1000" onclick="updateFilter(this)">1000円以下</button>
+        <button class="price-btn" data-max="3000" onclick="updateFilter(this)">3000円以下</button>
+        <button class="price-btn" data-max="5000" onclick="updateFilter(this)">5000円以下</button>
+        <button class="price-btn" data-max="10000" onclick="updateFilter(this)">10000円以下</button>
+      </div>
+
     </div>
   </div>
 
