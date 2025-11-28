@@ -61,38 +61,59 @@ function applyFilters() {
 
 function updateFilter(clickedButton) {
   const genreButtons = document.querySelectorAll(".genre-btn");
+  const excludeButtons = document.querySelectorAll(".exclude-btn");
 
-  // クリックされたボタンが渡されていれば、active を切り替える
+  // active 切り替え
   if (clickedButton) {
     clickedButton.classList.toggle("active");
   }
 
-  // 選択されたジャンルを取得（マップして英語表記に変換）
-  const activeMain = Array.from(genreButtons)
+  // 絞り込み用ジャンル（include）
+  const selectedInclude = Array.from(genreButtons)
     .filter(btn => btn.classList.contains("active"))
-    .map(btn => btn.dataset.genre); 
+    .map(btn => btn.dataset.genre);
 
-  const selectedGenres = activeMain;
+  // 除外用ジャンル（exclude）
+  const selectedExclude = Array.from(excludeButtons)
+    .filter(btn => btn.classList.contains("active"))
+    .map(btn => btn.dataset.genre);
 
-  console.log("選択ジャンル（API表記）:", selectedGenres);
+  console.log("含むジャンル:", selectedInclude);
+  console.log("除外ジャンル:", selectedExclude);
 
-  // allGames から絞り込む
+  // ---------- フィルター処理 ----------
   const filtered = allGames.filter(g => {
     if (!g.genres || g.genres.length === 0) return false;
 
-    // API のジャンルも小文字化して比較
     const gameGenres = g.genres.map(gg => gg.toLowerCase());
-    return selectedGenres.length === 0 || selectedGenres.some(sel =>
-      gameGenres.includes(sel.toLowerCase())
-    );
+
+    // ① include 条件：ひとつでも含んでいれば OK
+    const includeOk =
+      selectedInclude.length === 0 ||
+      selectedInclude.some(sel => gameGenres.includes(sel.toLowerCase()));
+
+    if (!includeOk) return false;
+
+    // ② exclude 条件：ひとつでも含んでいたら NG
+    const excludeHit =
+      selectedExclude.some(sel => gameGenres.includes(sel.toLowerCase()));
+
+    if (excludeHit) return false;
+
+    return true;
   });
 
+  // 結果表示
   displayCount = 50;
   displayGames(filtered.slice(0, displayCount));
 
-  if (loadMoreBtn) loadMoreBtn.style.display = filtered.length > displayCount ? "block" : "none";
-  if (resultCount) resultCount.textContent = `該当件数: ${filtered.length} 件`;
+  if (loadMoreBtn) loadMoreBtn.style.display =
+    filtered.length > displayCount ? "block" : "none";
+
+  if (resultCount) resultCount.textContent =
+    `該当件数: ${filtered.length} 件`;
 }
+
 
 
 /* --------------------------------
