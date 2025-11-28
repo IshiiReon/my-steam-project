@@ -39,19 +39,28 @@ function setFilter(type, btn) {
 function applyFilters() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const query = searchInput ? searchInput.value.toLowerCase() : "";
+  // 検索バーの値
+const query = searchInput ? searchInput.value.toLowerCase() : "";
 
-  filteredGames = allGames.filter(g => {
-    const rd = parseDate(g.release_date);
-    if (!rd) return false;
+// かな入力をローマ字に変換
+const queryRomaji = wanakana.toRomaji(query);
 
-    if (currentFilter === "past" && rd >= today) return false;
-    if (currentFilter === "today" && rd.getTime() !== today.getTime()) return false;
-    if (currentFilter === "future" && rd <= today) return false;
+filteredGames = allGames.filter(g => {
+  const rd = parseDate(g.release_date);
+  if (!rd) return false;
 
-    if (query) return (g.name?.toLowerCase() || "").includes(query);
-    return true;
-  });
+  if (currentFilter === "past" && rd >= today) return false;
+  if (currentFilter === "today" && rd.getTime() !== today.getTime()) return false;
+  if (currentFilter === "future" && rd <= today) return false;
+
+  if (query) {
+    const nameLower = (g.name || "").toLowerCase();
+    return nameLower.startsWith(queryRomaji); // 頭文字マッチ
+  }
+
+  return true;
+});
+
 
   displayCount = 50;
   displayGames(filteredGames.slice(0, displayCount));
