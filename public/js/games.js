@@ -70,8 +70,9 @@ function updateFilter(clickedButton) {
   // 選択されたジャンルを取得（マップして英語表記に変換）
   const activeMain = Array.from(genreButtons)
     .filter(btn => btn.classList.contains("active"))
-    .map(btn => genreMap[btn.dataset.genre]) // マッピング
-    .filter(Boolean); // 万が一 undefined を除去
+    .map(btn => btn.dataset.genre); 
+
+  const selectedGenres = activeMain;
 
   console.log("選択ジャンル（API表記）:", selectedGenres);
 
