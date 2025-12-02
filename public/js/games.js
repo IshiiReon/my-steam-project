@@ -87,7 +87,7 @@ function updateFilter(clickedButton) {
     .filter(btn => btn.classList.contains("active"))
     .map(btn => btn.dataset.genre);
 
-  // 価格フィルター（複数 active の場合は最小値採用）-複数activeの状態ではなく二個目を押されたら切り替えにしたい、まだなってない
+  // 価格フィルター（複数 active の場合は最小値採用）-複数activeの状態の場合は範囲表示にしたい
   const selectedPrices = Array.from(priceButtons)
     .filter(btn => btn.classList.contains("active"))
     .map(btn => Number(btn.dataset.max));
