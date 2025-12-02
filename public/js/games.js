@@ -87,10 +87,11 @@ function updateFilter(clickedButton) {
     .filter(btn => btn.classList.contains("active"))
     .map(btn => btn.dataset.genre);
 
-  // 価格フィルター（複数 active の場合は最小値採用）
+  // 価格フィルター（複数 active の場合は最小値採用）-複数activeの状態ではなく二個目を押されたら切り替えにしたい、まだなってない
   const selectedPrices = Array.from(priceButtons)
     .filter(btn => btn.classList.contains("active"))
     .map(btn => Number(btn.dataset.max));
+    const currentPriceFilter = selectedPrices.length > 0 ? Math.min(...selectedPrices) : 0;
 
   console.log("含むジャンル:", selectedInclude);
   console.log("除外ジャンル:", selectedExclude);
@@ -114,10 +115,10 @@ function updateFilter(clickedButton) {
     if (excludeHit) return false;
 
     // 価格条件
-    if (selectedPrices > 0) {
-      const price = g.is_free ? 0 : (g.price_formatted || 0);
-      if (price > selectedPrices) return false;
-    }
+  if (currentPriceFilter > 0) {
+  const price = g.is_free ? 0 : Number((g.price_formatted || "0").replace(/[^0-9]/g, ""));
+  if (price > currentPriceFilter) return false;
+}
 
     return true;
   });

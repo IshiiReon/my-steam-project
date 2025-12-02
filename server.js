@@ -105,7 +105,7 @@ async function fetchGamesInBatches(appIDs, batchSize = 10) {
 /* ----------------------------------------
 🎮 Steam 新作をページ送りで取得（内部API）
 ---------------------------------------- */
-async function fetchNewReleasesByPages(limit = 150) {
+/*ync function fetchNewReleasesByPages(limit = 150) {
   let start = 0;
   const count = 50;
   let allAppIDs = [];
