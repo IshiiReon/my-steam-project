@@ -92,14 +92,9 @@ function updateFilter(clickedButton) {
     .filter(btn => btn.classList.contains("active"))
     .map(btn => Number(btn.dataset.max));
 
-  // 価格上限（例：1000,3000 の両方ONだと → 1000 にする）
-  const currentPriceFilter = selectedPrices.length > 0
-    ? Math.min(...selectedPrices)
-    : 0;
-
   console.log("含むジャンル:", selectedInclude);
   console.log("除外ジャンル:", selectedExclude);
-  console.log("価格上限:", currentPriceFilter);
+  console.log("価格上限:", selectedPrices);
 
   // ---------- フィルター処理 ----------
   const filtered = allGames.filter(g => {
@@ -119,9 +114,9 @@ function updateFilter(clickedButton) {
     if (excludeHit) return false;
 
     // 価格条件
-    if (currentPriceFilter > 0) {
+    if (selectedPrices > 0) {
       const price = g.is_free ? 0 : (g.price_formatted || 0);
-      if (price > currentPriceFilter) return false;
+      if (price > selectedPrices) return false;
     }
 
     return true;
