@@ -260,6 +260,40 @@ window.addEventListener("scroll", () => {
     }
   }
 });
+//リセットボタン
+const resetBtn = document.getElementById("resetBtn");
+
+if (resetBtn) {  // ページによってボタンが無い場合もあるのでチェック
+  resetBtn.addEventListener("click", async () => {
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+      alert("ログイン情報がありません");
+      return;
+    }
+
+    if (!confirm("本当にこのアカウントを削除してリセットしますか？")) return;
+
+    try {
+      // DB削除
+      const res = await fetch(`/api/delete-user/${userId}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+
+      // localStorage / sessionStorage / cookie を削除
+      localStorage.clear();
+      sessionStorage.clear();
+      document.cookie.split(";").forEach(c => {
+        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+      });
+
+      // ログイン画面に戻す
+      window.location.href = "/login";
+    } catch (err) {
+      console.error(err);
+      alert("リセットに失敗しました: " + err.message);
+    }
+  });
+}
 
 /* --------------------------------
 📦 ページ読み込み時処理

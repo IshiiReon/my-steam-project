@@ -440,6 +440,26 @@ app.post("/api/user/genres", async (req, res) => {
   }
 });
 
+// ユーザー削除 API（テスト用）
+app.delete("/api/delete-user/:id", async (req, res) => {
+  const userId = req.params.id;
+
+  try {
+    // 1. favorites 削除
+    await pool.query("DELETE FROM favorites WHERE user_id = ?", [userId]);
+
+    // 2. user_genres 削除
+    await pool.query("DELETE FROM user_genres WHERE user_id = ?", [userId]);
+
+    // 3. users 削除
+    await pool.query("DELETE FROM users WHERE id = ?", [userId]);
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
 
 /* --------------------------------
 🚀 サーバ起動
