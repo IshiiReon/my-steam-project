@@ -3,7 +3,10 @@ const genreForm = document.getElementById("genreForm");
 genreForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const userId = localStorage.getItem("userId");
+  // localStorage から userId を取得
+  const userId = Number(localStorage.getItem("userId"));
+
+  console.log("userId:", userId); // 確認用
   if (!userId) {
     alert("ログイン情報がありません");
     window.location.href = "/login.html";
@@ -11,16 +14,18 @@ genreForm?.addEventListener("submit", async (e) => {
   }
 
   // 選択したジャンルを配列にする
-  const selectedGenres = Array.from(genreForm.genre)
-    .filter(checkbox => checkbox.checked)
-    .map(checkbox => checkbox.value);
+  const checkboxes = genreForm.querySelectorAll('input[name="genre"]:checked');
+  const selectedGenres = Array.from(checkboxes).map(cb => cb.value);
+
+  console.log("送信 userId:", userId);
+  console.log("送信 genres:", selectedGenres);
 
   try {
     // サーバーに保存
     const res = await fetch("/api/user/genres", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: userId, genres: selectedGenres }),
+      body: JSON.stringify({ userId: userId, genres: selectedGenres }),
     });
 
     const data = await res.json();

@@ -21,9 +21,11 @@ if (loginForm) {
       localStorage.setItem("username", data.username);
       localStorage.setItem("userId", userId);
 
+      console.log("取得 userId:", userId);
+
       // 🔹 ジャンル選択チェック
       try {
-        const genreRes = await fetch(`/api/user/genres?user_id=${userId}`);
+        const genreRes = await fetch(`/api/user/genres?userId=${userId}`);
         const genreData = await genreRes.json();
 
         if (!genreData.genres || genreData.genres.length === 0) {

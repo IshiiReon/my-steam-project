@@ -5,9 +5,11 @@ let allGames = [];
 let filteredGames = [];
 let displayCount = 50;
 let currentFilter = "all";
+let userSelectedGenres = [];
 
 // ログイン中のユーザーID取得
-const userId = localStorage.getItem("userId");
+const userId = Number(localStorage.getItem("userId"));
+
 if (!userId) {
   alert("ログインしてください");
   window.location.href = "/login.html";
@@ -60,6 +62,14 @@ filteredGames = allGames.filter(g => {
   return true;
 });
 
+// ユーザー選択ジャンルを適用
+  if (userSelectedGenres.length > 0) {
+    filteredGames = filteredGames.filter(g => {
+      if (!g.genres || g.genres.length === 0) return false;
+      const gameGenres = g.genres.map(gg => gg.toLowerCase());
+      return userSelectedGenres.some(ug => gameGenres.includes(ug.toLowerCase()));
+    });
+  }
 
   displayCount = 50;
   displayGames(filteredGames.slice(0, displayCount));
@@ -254,21 +264,22 @@ window.addEventListener("scroll", () => {
 /* --------------------------------
 📦 ページ読み込み時処理
 -------------------------------- */
-// ページ読み込み時
 window.addEventListener("pageshow", async () => {
   allGames = await fetchJSON("/api/games?limit=200") || [];
   const favorites = await fetchJSON(`/favorites?userId=${userId}`) || [];
   userFavorites = new Set(favorites.map(f => f.appid));
 
-  // ★ デバッグ用：各ゲームの genres を確認
-  /*allGames.forEach(g => {
-    console.log(`appid ${g.appid}:`, g.genres);
-  });*/
+  // ✅ ユーザー選択ジャンルを取得
+  userSelectedGenres = (await fetchJSON(`/api/user/genres?userId=${userId}`))?.genres || [];
 
+  // ボタンに active 付与
+  userSelectedGenres.forEach(genre => {
+    const btn = document.querySelector(`.genre-btn[data-genre="${genre}"]`);
+    if (btn) btn.classList.add("active");
+  });
+
+  // 初期フィルター適用
   applyFilters();
-});
-
-
 
   // DOM描画後にスクロール位置復元
   requestAnimationFrame(() => {
@@ -279,4 +290,5 @@ window.addEventListener("pageshow", async () => {
       sessionStorage.removeItem("lastAppId");
     }
   });
+});
 
