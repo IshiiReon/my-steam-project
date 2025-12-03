@@ -394,6 +394,63 @@ app.post("/api/login", async (req,res) => {
 });
 
 /* --------------------------------
+ 🟦 GET: ユーザーのジャンル取得
+-------------------------------- */
+app.get("/api/user/genres", async (req, res) => {
+  const { user_id } = req.query;
+
+  if (!user_id) return res.status(400).json({ error: "user_id が必要です" });
+
+  try {
+    const [rows] = await pool.query(
+      "SELECT genre FROM user_genres WHERE user_id = ?",
+      [user_id]
+    );
+
+    const genres = rows.map(r => r.genre);
+
+    res.json({ user_id, genres });
+  } catch (err) {
+    console.error("GET /api/user/genres error", err);
+    res.status(500).json({ error: "サーバーエラーが発生しました" });
+  }
+});
+
+
+/* --------------------------------
+ 🟥 POST: ジャンル保存
+-------------------------------- */
+app.post("/api/user/genres", async (req, res) => {
+  const { user_id, genres } = req.body;
+
+  if (!user_id || !Array.isArray(genres)) {
+    return res.status(400).json({ error: "user_id と genres[] が必要です" });
+  }
+
+  try {
+    // 1. 既存ジャンルを消す
+    await pool.query(
+      "DELETE FROM user_genres WHERE user_id = ?",
+      [user_id]
+    );
+
+    // 2. 新しいジャンルを Insert（0個でもOK）
+    if (genres.length > 0) {
+      const values = genres.map(g => [user_id, g]);
+      await pool.query(
+        "INSERT INTO user_genres (user_id, genre) VALUES ?",
+        [values]
+      );
+    }
+
+    res.json({ message: "ジャンルを保存しました", user_id, genres });
+  } catch (err) {
+    console.error("POST /api/user/genres error", err);
+    res.status(500).json({ error: "サーバーエラーが発生しました" });
+  }
+});
+
+/* --------------------------------
 🚀 サーバ起動
 -------------------------------- */
 app.listen(PORT, () => console.log(`🚀 http://localhost:${PORT} 起動中`));
