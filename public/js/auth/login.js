@@ -22,7 +22,20 @@ if (loginForm) {
       localStorage.setItem("userId", userId);
 
       console.log("取得 userId:", userId);
+      // 🔥 ① 管理者判定
+      try {
+        const adminRes = await fetch(`/auth/check-admin/${userId}`);
+        const adminData = await adminRes.json();
 
+        if (adminData.isAdmin) {
+          // 🔥 管理者だった → 管理者ページに飛ばす
+          window.location.href = "/admin.html";
+          return;
+        }
+      } catch (e) {
+        console.error("管理者判定エラー", e);
+      }
+      // 🔥 ② 一般ユーザー → ジャンル選択チェックへ
       // 🔹 ジャンル選択チェック
       try {
         const genreRes = await fetch(`/api/user/genres?userId=${userId}`);

@@ -105,7 +105,7 @@ async function fetchGamesInBatches(appIDs, batchSize = 10) {
 /* ----------------------------------------
 🎮 Steam 新作をページ送りで取得（内部API）
 ---------------------------------------- */
-/*ync function fetchNewReleasesByPages(limit = 150) {
+async function fetchNewReleasesByPages(limit = 150) {
   let start = 0;
   const count = 50;
   let allAppIDs = [];
@@ -460,6 +460,12 @@ app.delete("/api/delete-user/:id", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+//管理者ページについて
+import adminGamesRouter from "./routes/adminGames.js";
+
+// これで /admin/games が有効になる
+app.use("/admin/games", adminGamesRouter);
+
 
 /* --------------------------------
 🚀 サーバ起動
