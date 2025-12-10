@@ -460,11 +460,7 @@ app.delete("/api/delete-user/:id", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-//管理者ページについて
-import adminGamesRouter from "./routes/adminGames.js";
 
-// これで /admin/games が有効になる
-app.use("/admin/games", adminGamesRouter);
 
 
 /* --------------------------------
