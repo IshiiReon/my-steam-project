@@ -2,14 +2,15 @@
    --- 共通レイアウト ---
    ========================= */
 body {
-  font-family: "Segoe UI", sans-serif;
-  background: #f5f5f5;
+  font-family: 'Orbitron', sans-serif;
+  color: #f0f0f0;
+  background-color: #0d0d0d;
   text-align: center;
   padding-top: 120px; /* ヘッダー+フィルターの高さ分 */
 }
 
-h1 {
-  margin-top: 170px;
+h1, h2, h3 {
+  color: #00ffff;
 }
 
 #games {
