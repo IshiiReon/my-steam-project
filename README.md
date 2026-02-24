@@ -21,6 +21,11 @@ Steamでは日々多くの新作ゲームがリリースされますが、
 ができるシステムを開発しました。
 
 ---
+## 画面イメージ
+<img src="screenshots/top.png" alt="トップ画面" width="700">
+<img src="screenshots/search.png" alt="検索フィルタ画面" width="700">
+<img src="screenshots/favorite.png" alt="お気に入り画面" width="700">
+<img src="screenshots/mordal.png" alt="モーダル画面" width="700">
 
 ## ■ 主な機能
 
